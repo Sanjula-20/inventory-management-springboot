@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Inventory &amp; Stock Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+    <div class="header-inner">
+        <div class="logo">
+            <span class="logo-icon">📦</span>
+            <div>
+                <h1>Inventory &amp; Stock Management</h1>
+                <p class="subtitle">Manage products, stock, and transactions</p>
+            </div>
+        </div>
+        <div class="header-meta">
+            <span class="badge-user">👤 admin</span>
+        </div>
+    </div>
+</header>
+
+<!-- ===== TOAST NOTIFICATION ===== -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- ===== MAIN LAYOUT ===== -->
+<div class="layout">
+
+    <!-- SIDEBAR MENU -->
+    <nav class="sidebar">
+        <ul>
+            <li><button class="nav-btn active" onclick="showSection('categories')">🗂 Categories</button></li>
+            <li><button class="nav-btn" onclick="showSection('products')">📦 Products</button></li>
+            <li><button class="nav-btn" onclick="showSection('stock')">🔄 Stock Operations</button></li>
+            <li><button class="nav-btn" onclick="showSection('transactions')">📋 Transactions</button></li>
+            <li><button class="nav-btn" onclick="showSection('alerts')">⚠️ Low Stock Alert</button></li>
+            <li><button class="nav-btn" onclick="showSection('value')">💰 Inventory Value</button></li>
+            <li><button class="nav-btn" onclick="showSection('customers')">🧑‍💼 Customers</button></li>
+            <li><button class="nav-btn" onclick="showSection('suppliers')">🏭 Suppliers</button></li>
+        </ul>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+
+        <!-- ========== CATEGORIES SECTION ========== -->
+        <section id="categories" class="section active">
+            <div class="section-header">
+                <h2>🗂 Category Management</h2>
+                <p>Option 1 &amp; 2 — Add and view product categories</p>
+            </div>
+
+            <div class="card-row">
+                <!-- Add Category -->
+                <div class="card">
+                    <h3>Add Category</h3>
+                    <div class="form-group">
+                        <label>Category Name</label>
+                        <input type="text" id="catName" placeholder="e.g. Electronics" />
+                    </div>
+                    <button class="btn btn-primary" onclick="addCategory()">Add Category</button>
+                </div>
+
+                <!-- Display Categories -->
+                <div class="card wide">
+                    <div class="card-title-row">
+                        <h3>All Categories</h3>
+                        <button class="btn btn-outline" onclick="loadCategories()">🔄 Refresh</button>
+                    </div>
+                    <table id="catTable">
+                        <thead><tr><th>#</th><th>Category Name</th></tr></thead>
+                        <tbody id="catTableBody"><tr><td colspan="2" class="empty">No categories yet</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== PRODUCTS SECTION ========== -->
+        <section id="products" class="section">
+            <div class="section-header">
+                <h2>📦 Product Management</h2>
+                <p>Option 3, 4, 8, 9, 10 — Add, view, search, update price, deactivate</p>
+            </div>
+
+            <div class="card-row">
+                <!-- Add Product -->
+                <div class="card">
+                    <h3>Add Product</h3>
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="prodName" placeholder="e.g. Laptop" />
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="prodCategory">
+                            <option value="">-- Select Category --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" id="prodPrice" placeholder="0.00" min="0" step="0.01" />
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="prodQty" placeholder="0" min="0" />
+                    </div>
+                    <button class="btn btn-primary" onclick="addProduct()">Add Product</button>
+                </div>
+
+                <!-- Search / Update / Deactivate -->
+                <div class="card">
+                    <h3>Search Product</h3>
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="searchName" placeholder="Search by name" />
+                    </div>
+                    <button class="btn btn-secondary" onclick="searchProduct()">🔍 Search</button>
+                    <div id="searchResult" class="result-box hidden"></div>
+
+                    <hr class="divider"/>
+
+                    <h3>Update Price</h3>
+                    <div class="form-group">
+                        <label>Product ID</label>
+                        <input type="text" id="priceId" placeholder="e.g. P1" />
+                    </div>
+                    <div class="form-group">
+                        <label>New Price (₹)</label>
+                        <input type="number" id="newPrice" placeholder="0.00" min="0" step="0.01" />
+                    </div>
+                    <button class="btn btn-warning" onclick="updatePrice()">Update Price</button>
+
+                    <hr class="divider"/>
+
+                    <h3>Deactivate Product</h3>
+                    <div class="form-group">
+                        <label>Product ID</label>
+                        <input type="text" id="deactivateId" placeholder="e.g. P1" />
+                    </div>
+                    <button class="btn btn-danger" onclick="deactivateProduct()">Deactivate</button>
+                </div>
+            </div>
+
+            <!-- All Products Table -->
+            <div class="card full-width mt">
+                <div class="card-title-row">
+                    <h3>All Products</h3>
+                    <button class="btn btn-outline" onclick="loadProducts()">🔄 Refresh</button>
+                </div>
+                <div class="table-scroll">
+                    <table id="prodTable">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price (₹)</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                                <th>Created By</th>
+                                <th>Updated At</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prodTableBody"><tr><td colspan="8" class="empty">No products yet</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== STOCK OPERATIONS SECTION ========== -->
+        <section id="stock" class="section">
+            <div class="section-header">
+                <h2>🔄 Stock Operations</h2>
+                <p>Option 5 &amp; 6 — Purchase stock (IN) and Sell product (OUT)</p>
+            </div>
+
+            <div class="card-row">
+                <!-- Purchase Stock -->
+                <div class="card">
+                    <h3>📥 Purchase Stock (IN)</h3>
+                    <div class="form-group">
+                        <label>Product ID</label>
+                        <input type="text" id="purchaseId" placeholder="e.g. P1" />
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity to Add</label>
+                        <input type="number" id="purchaseQty" placeholder="0" min="1" />
+                    </div>
+                    <button class="btn btn-primary" onclick="purchaseStock()">Purchase Stock</button>
+                    <div id="purchaseResult" class="result-box hidden"></div>
+                </div>
+
+                <!-- Sell Product -->
+                <div class="card">
+                    <h3>📤 Sell Product (OUT)</h3>
+                    <div class="form-group">
+                        <label>Product ID</label>
+                        <input type="text" id="sellId" placeholder="e.g. P1" />
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity to Sell</label>
+                        <input type="number" id="sellQty" placeholder="0" min="1" />
+                    </div>
+                    <button class="btn btn-success" onclick="sellProduct()">Sell Product</button>
+                    <div id="sellResult" class="result-box hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TRANSACTIONS SECTION ========== -->
+        <section id="transactions" class="section">
+            <div class="section-header">
+                <h2>📋 Stock Transactions</h2>
+                <p>Option 7 — View all IN/OUT stock transactions</p>
+            </div>
+
+            <div class="card full-width">
+                <div class="card-title-row">
+                    <h3>All Transactions</h3>
+                    <button class="btn btn-outline" onclick="loadTransactions()">🔄 Refresh</button>
+                </div>
+                <div class="table-scroll">
+                    <table id="txnTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Type</th>
+                                <th>Product Name</th>
+                                <th>Quantity</th>
+                                <th>Date &amp; Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txnTableBody"><tr><td colspan="5" class="empty">No transactions yet</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== LOW STOCK ALERT SECTION ========== -->
+        <section id="alerts" class="section">
+            <div class="section-header">
+                <h2>⚠️ Low Stock Alert</h2>
+                <p>Option 11 — Active products with quantity less than 5</p>
+            </div>
+
+            <div class="card full-width">
+                <div class="card-title-row">
+                    <h3>Low Stock Products (qty &lt; 5)</h3>
+                    <button class="btn btn-warning" onclick="loadLowStock()">🔄 Check Now</button>
+                </div>
+                <div class="table-scroll">
+                    <table id="lowStockTable">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price (₹)</th>
+                                <th>Quantity</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lowStockTableBody"><tr><td colspan="6" class="empty">Click "Check Now" to load</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== INVENTORY VALUE SECTION ========== -->
+        <section id="value" class="section">
+            <div class="section-header">
+                <h2>💰 Total Inventory Value</h2>
+                <p>Option 12 — Sum of (price × quantity) for all ACTIVE products</p>
+            </div>
+
+            <div class="card full-width center-content">
+                <h3>Calculate Total Value</h3>
+                <p class="muted">Computes the total value of all active products in stock.</p>
+                <button class="btn btn-primary big-btn" onclick="loadInventoryValue()">Calculate Inventory Value</button>
+                <div id="valueDisplay" class="value-box hidden">
+                    <span class="value-label">Total Inventory Value</span>
+                    <span class="value-amount" id="valueAmount">₹0.00</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== CUSTOMERS SECTION ========== -->
+        <section id="customers" class="section">
+            <div class="section-header">
+                <h2>🧑‍💼 Customer Management</h2>
+                <p>Add and view customers</p>
+            </div>
+
+            <div class="card-row">
+                <div class="card">
+                    <h3>Add Customer</h3>
+                    <div class="form-group">
+                        <label>Customer Name</label>
+                        <input type="text" id="custName" placeholder="e.g. Rajesh Kumar" />
+                    </div>
+                    <button class="btn btn-primary" onclick="addCustomer()">Add Customer</button>
+                </div>
+
+                <div class="card wide">
+                    <div class="card-title-row">
+                        <h3>All Customers</h3>
+                        <button class="btn btn-outline" onclick="loadCustomers()">🔄 Refresh</button>
+                    </div>
+                    <table id="custTable">
+                        <thead><tr><th>#</th><th>Customer Name</th></tr></thead>
+                        <tbody id="custTableBody"><tr><td colspan="2" class="empty">No customers yet</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== SUPPLIERS SECTION ========== -->
+        <section id="suppliers" class="section">
+            <div class="section-header">
+                <h2>🏭 Supplier Management</h2>
+                <p>Add and view suppliers</p>
+            </div>
+
+            <div class="card-row">
+                <div class="card">
+                    <h3>Add Supplier</h3>
+                    <div class="form-group">
+                        <label>Supplier Name</label>
+                        <input type="text" id="suppName" placeholder="e.g. Tech Corp Ltd" />
+                    </div>
+                    <button class="btn btn-primary" onclick="addSupplier()">Add Supplier</button>
+                </div>
+
+                <div class="card wide">
+                    <div class="card-title-row">
+                        <h3>All Suppliers</h3>
+                        <button class="btn btn-outline" onclick="loadSuppliers()">🔄 Refresh</button>
+                    </div>
+                    <table id="suppTable">
+                        <thead><tr><th>#</th><th>Supplier Name</th></tr></thead>
+                        <tbody id="suppTableBody"><tr><td colspan="2" class="empty">No suppliers yet</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
